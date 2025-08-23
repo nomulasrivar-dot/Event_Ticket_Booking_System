@@ -2,7 +2,6 @@ package com.srivar.ticketbooking.controller;
 
 import com.srivar.ticketbooking.dto.BookingResponse;
 import com.srivar.ticketbooking.dto.CreateBookingRequest;
-import com.srivar.ticketbooking.entity.Booking;
 import com.srivar.ticketbooking.security.CustomUserDetails;
 import com.srivar.ticketbooking.service.BookingService;
 import jakarta.validation.Valid;
@@ -34,8 +33,8 @@ public class BookingController {
         @Valid @RequestBody CreateBookingRequest request,
         @AuthenticationPrincipal CustomUserDetails principal
     ) {
-        Booking booking = bookingService.book(request.seatId(), principal.getUser());
-        return ResponseEntity.status(HttpStatus.CREATED).body(BookingResponse.from(booking));
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(bookingService.bookAndRespond(request.seatId(), principal.getUser()));
     }
 
     @GetMapping("/me")

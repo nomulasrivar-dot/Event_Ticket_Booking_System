@@ -44,7 +44,15 @@ public class BookingService {
 
         seat.setStatus(SeatStatus.BOOKED);
         seatRepository.save(seat);
-        return bookingRepository.save(new Booking(user, seat));
+        Booking saved = bookingRepository.save(new Booking(user, seat));
+        // Eagerly touch lazy event association while transaction is open to prevent LazyInitializationException.
+        saved.getSeat().getEvent().getName();
+        return saved;
+    }
+
+    @Transactional
+    public BookingResponse bookAndRespond(Long seatId, User user) {
+        return BookingResponse.from(book(seatId, user));
     }
 
     @Transactional(readOnly = true)
